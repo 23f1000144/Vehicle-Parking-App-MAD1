@@ -1,0 +1,147 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block base %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Home</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            padding: 30px;
+            margin-top: 40px;
+            margin-left:80px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr); /* Fixed 3 columns */
+            margin-right :100px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            box-shadow: 0 4px 8px rgb(196, 234, 250);
+            transition: 0.3s;
+            text-align: center;
+            margin-left:20px;
+            margin-bottom:20px;
+        }
+        .lot-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .edit-delete {
+            margin-bottom: 15px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr); /* 4 columns inside spot grid */
+            gap: 5px;
+        }
+        .spot {
+            width: 30px;
+            height: 30px; /* Make width and height equal = perfect square */
+            background-color: #90ee90;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1px;
+            font-weight: bold;
+            border-radius: 5px;
+            text-decoration: none;
+            color: black;
+        }
+        
+        .spot::after {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .btn {
+            padding: 5px 10px;
+            font-size: 14px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .btn-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        a {
+                text-decoration: none;
+                text-align: center;
+            }
+        h2{
+            text-align:center;
+            font-family: "Montserrat", sans-serif;
+        }
+        .d-flex{
+                margin-left: 105px;
+            }
+    </style>
+</head>
+
+<body><br>
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+    <h2 style="color:rgb(226, 92, 92)"><i class="bx bx-car"></i> Parking Lots</h2>
+    {% if parking_lots %}
+    <div class="container">
+    {% for lot in parking_lots %}
+        <div class="card">
+            <div class="lot-title">🅿️ {{ lot.prime_location_name }} ({{ lot.number_of_spots }} Spots)</div>
+                <div class="edit-delete">
+                    <a href="{{ url_for('edit_parking_lot', lot_id=lot.id) }}" class="btn btn-warning btn-sm">Edit</a>
+                    <form method="POST" action="{{ url_for('delete_parking_lot', lot_id=lot.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this parking lot?');">Delete</button>
+                    </form>
+                </div>
+
+                <div class="grid">
+                    {% for spot in lot.spots %}
+                        <a href="{{ url_for('view_spot', lot_id=lot.id, spot_id=spot.id) }}"
+                        class="spot"
+                        style="
+                            {% if spot.status == 'O' %}
+                                background-color:#dc3545 ; color: white;
+                            {% endif %} 
+                        ">
+                            {{ spot.status }}
+                        </a>
+                    {% endfor %}
+                </div>
+            </div>
+    {% endfor %}
+    </div>
+    {% else %}
+        <p class="text-center text-muted">No parking lots here yet... let’s change that with a quick add!</p>
+    {% endif %}
+        <div class="container mt-5"><br>
+            <div class="d-flex mt-3">
+                <a href="{{ url_for('add_parking_lot') }}" class="btn btn-outline-primary" name="add">
+                    Add Parking Lot
+                </a>
+            </div>
+        </div>
+    </body>
+{% endblock %}
+</html>
+
+

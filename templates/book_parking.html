@@ -1,0 +1,38 @@
+{% extends 'user_dashboard.html' %}
+
+{% block base %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Parking Spot</title>
+    <style>
+        body{
+            margin:100px;
+        }
+        .card{
+        margin: 10px;
+        width: 1100px;
+        margin-left: 250px;
+        padding:10px;
+        margin-top: -50px;
+        }
+    </style>
+</head>
+  <body>
+    <h1>Book Parking at {{ lot.prime_location_name }}</h1>
+    {% if available_spots %}
+    <form method="POST">
+        <label for="spot_id">Select Spot:</label>
+        <select name="spot_id" required>
+            {% for spot in available_spots %}
+                <option value="{{ spot.id }}">Spot {{ spot.spot_number }}</option>
+            {% endfor %}
+        </select>
+        <button type="submit">Confirm Booking</button>
+    </form>
+    {% else %}
+        <p>No available spots at this location.</p>
+    {% endif %}
+</body>
+{% endblock %}
+</html>

@@ -1,0 +1,108 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block base %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Admin Summary</title>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <style>
+            body{
+                margin-top:90px;
+            }
+            .card{
+                    margin: 10px;
+                    width: 1100px;
+                    margin-left:200px;
+                    }
+            .chart-container {
+                display: flex;
+                justify-content: space-around;
+                flex-wrap: wrap;
+                margin-top: -60px;
+            }
+            .chart-box {
+                width: 450px;
+                margin: 20px;
+            }
+            h2 {
+                text-align: center;
+                margin-top: 20px;
+                color: #2c3e50;
+            }
+            .chart-box canvas {
+                max-width: 300px;
+                max-height: 300px;
+            }
+
+        </style>
+    </head>
+    <body>
+        <div class="container mt-4">
+            <div class="card p-4 shadow-sm">
+                <h2 style="color: rgb(226, 92, 92)"><i class="bx bx-bar-chart"></i> Parking Usage Summary</h2>
+
+                <canvas id="usageChart" style="max-width: 500px; max-height: 400px; margin: auto;"></canvas>
+                <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+                {% if lot_names %}
+                <div class="chart-container">
+                    <div class="chart-box">
+                        <h4 class="text-center">Available vs Occupied Spots</h4>
+                        <canvas id="statusChart"></canvas>
+                    </div>
+
+                    <div class="chart-box">
+                        <h4 class="text-center">Revenue by Parking Lot</h4>
+                        <canvas id="revenueChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <script>
+                const statusCtx = document.getElementById('statusChart').getContext('2d');
+                const statusChart = new Chart(statusCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: ['Available', 'Occupied'],
+                        datasets: [{
+                            label: 'No of Spots',
+                            data: [{{ available_count }}, {{ occupied_count }}],
+                            backgroundColor: ['#28a745', '#dc3545'],
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+
+                const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+                const revenueChart = new Chart(revenueCtx, {
+                    type: 'pie',
+                    data: {
+                        labels: {{ lot_names | tojson }},
+                        datasets: [{
+                            data: {{ lot_revenues | tojson }},
+                            backgroundColor: [
+                                '#e74c3c', '#2ecc71', '#34495e', '#d35400',
+                                '#f39c12', '#8e44ad', '#3498db', '#1abc9c'
+                            ],
+                        }]
+                    },
+                    options: {
+                        responsive: true
+                    }
+                });
+            </script>
+            {% else %}
+                <p class="text-center text-muted">No parking summary available.</p>
+            {% endif %}  
+        </body>
+{% endblock %}
+</html>

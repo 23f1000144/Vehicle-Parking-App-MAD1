@@ -1,0 +1,59 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block base %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Occupied Slot Details</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body{
+            margin:100px;
+        }
+        .card{
+        margin: 10px;
+        width: 1100px;
+        margin-left: 250px;
+        padding:10px;
+        margin-top: 20px;
+        }
+        h2{
+            font-family: "Montserrat", sans-serif;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card shadow">
+            <h2 class="text-center text-danger mb-4"><i class="bx bx-car"></i> Occupied Parking Slot Details</h2><br>
+            <table class="table table-striped">
+                <tr>
+                    <th>Slot ID</th>
+                    <td>{{ spot.id }}</td>
+                </tr>
+                <tr>
+                    <th>Customer ID</th>
+                    <td>{{ reservation.user_id }}</td>
+                </tr>
+                <tr>
+                    <th>Vehicle Number</th>
+                    <td>{{ reservation.vehicle_number }}</td>
+                </tr>
+                <tr>
+                    <th>Datetime of Parking</th>
+                    <td>{{ reservation.parking_timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                <tr>
+                    <th>Estimated Cost</th>
+                    <td>₹{{ estimated_cost }}</td>
+                </tr>
+            </table>
+            <div class="text-center mt-3">
+                <a href="{{ url_for('admin_home') }}" class="btn btn-outline-primary">Close</a>
+            </div>
+        </div>
+    </div>
+</body>
+{% endblock %}
+</html>

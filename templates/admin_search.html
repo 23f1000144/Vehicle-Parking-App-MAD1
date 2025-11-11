@@ -1,0 +1,209 @@
+{% extends 'admin_dashboard.html' %}
+
+{% block base %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Search</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        .alert{
+            margin-left:150px;
+        }
+        body {
+            font-family: Arial, sans-serif;
+            background: white;
+            padding: 30px;
+            margin-top: 40px;
+            margin-left:80px;
+        }
+        .container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            margin-right :100px;
+        }
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 10px;
+            width:280px;
+            box-shadow: 0 4px 8px rgb(196, 234, 250);
+            transition: 0.3s;
+            text-align: center;
+            margin-left:170px;
+            margin-bottom:20px;
+        }
+        .lot-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .edit-delete {
+            margin-bottom: 15px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 5px;
+        }
+        .spot {
+            width: 30px;
+            height: 30px; 
+            background-color: #90ee90;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin: 1px;
+            font-weight: bold;
+            border-radius: 5px;
+            text-decoration: none;
+            color: black;
+        }
+        
+        .spot::after {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        .btn {
+            padding: 5px 10px;
+            font-size: 14px;
+            text-decoration: none;
+            border-radius: 5px;
+        }
+        .btn-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+        a {
+                text-decoration: none;
+                text-align: center;
+            }
+            .featured-card {
+                width: 533px;
+                margin-left: 170px;
+                background-color: #d1fae5;
+                border-radius: 10px;
+            }
+            .table-responsive{
+                width:1233px;
+                margin-left: 170px;
+                border-radius: 10px;
+            }
+            .alert{
+                margin-left: 170px;
+                width:1233px;
+            }
+    </style>
+</head>
+<body>
+    <br>
+    <h2 class="text-center mb-4" style="color:rgb(226, 92, 92)"><i class="bx bx-search"></i> Admin Search Panel</h2>
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card p-3 featured-card shadow-sm" >
+                <h5 class="text-center mb-3">Search Users</h5>
+                <form action="{{ url_for('admin_search_users') }}" method="POST">
+                    <div class="mb-3">
+                        <input type="text" class="form-control" name="user_query" placeholder="Enter username or email" required>
+                    </div><br>
+                    <button type="submit" class="btn btn-primary w-100">Search User</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card featured-card shadow-sm">
+                <h5 class="text-center mb-3">Search Parking Lots</h5>
+                <form action="{{ url_for('admin_search_lots') }}" method="POST" class="mb-4">
+                    <div class="input-group w-70 mx-auto">
+                        <input type="text" name="lot_query" class="form-control" placeholder="Enter location or pincode..." required>
+                        <select name="search_type" class="form-select">
+                            <option value="all">All</option>
+                            <option value="location">Location</option>
+                            <option value="pincode">Pincode</option>
+                        </select>
+                    </div><br>
+                    <button type="submit" class="btn btn-primary form-control">Search</button>
+                </form>
+            </div>
+        </div>
+    </div>
+        
+    {% if user_query %}
+        <br>
+        {% if user_results %}
+            <div class="table-responsive">
+            <table class="table table-striped">
+                <thead class="table-danger">
+                    <tr>
+                        <th>ID</th>
+                        <th>Full Name</th>
+                        <th>Email (Username)</th>
+                        <th>Address</th>
+                        <th>Pin Code</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in user_results %}
+                        <tr>
+                            <td>{{ user.id }}</td>
+                            <td>{{ user.fullname }}</td>
+                            <td>{{ user.username }}</td>
+                            <td>{{ user.address }}</td>
+                            <td>{{ user.pincode }}</td>
+                            <td>
+                                <a href="{{ url_for('edit_user', user_id=user.id) }}" class="btn btn-danger btn-sm">Edit</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% else %}
+            <div class="alert alert-warning text-center mt-3">No users found!</div>
+    {% endif %}
+
+
+                        
+    {% elif lot_query %}
+        {% if lot_results %}
+            <div class="container">
+                {% for lot in lot_results %}
+                    <div class="card">
+                        <div class="lot-title">🅿️ {{ lot.prime_location_name }} ({{ lot.number_of_spots }} Spots)</div>
+
+                        <div class="edit-delete">
+                            <a href="{{ url_for('edit_parking_lot', lot_id=lot.id) }}" class="btn btn-warning btn-sm">Edit</a>
+                            <form method="POST" action="{{ url_for('delete_parking_lot', lot_id=lot.id) }}" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this parking lot?');">Delete</button>
+                            </form>
+                        </div>
+
+                        <div class="grid">
+                            {% for spot in lot.spots %}
+                                <a href="{{ url_for('view_spot', lot_id=lot.id, spot_id=spot.id) }}"
+                                class="spot"
+                                style="{% if spot.status == 'O' %} background-color:#dc3545 ; color: white; {% endif %}">
+                                    {{ spot.status }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endfor %}
+                </div>
+        {% else %}
+            <div class="alert alert-warning text-center mt-3">No Parking Lots Found!</div>
+        {% endif %}
+    {% endif %}
+    </div>
+</body>
+{% endblock %}
+</html>

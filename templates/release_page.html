@@ -1,0 +1,74 @@
+{% extends 'user_dashboard.html' %}
+
+{% block base %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Release Parking Spot</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <style>
+        body{
+            margin-top:60px;
+            margin-left: 65px;
+        }
+        .card {
+            padding: 20px;
+            max-width: 1200px;
+            margin: auto;
+            margin-top: 40px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="card p-4 shadow-sm">
+            <h2 class="text-center" style="color:rgb(226, 92, 92)"><i class="bx bx-user"></i> Release Parking Spot</h2>
+            <br>
+            <table class="table table-striped">
+                <tr>
+                    <th>Location</th>
+                    <td>{{ lot.prime_location_name }}</td>
+                </tr>
+                <tr>
+                    <th>Spot Number</th>
+                    <td>{{ spot.spot_number }}</td>
+                </tr>
+                <tr>
+                    <th>Vehicle Number</th>
+                    <td>{{ reservation.vehicle_number }}</td>
+                </tr>
+                <tr>
+                    <th>Parking Tiime</th>
+                    <td>{{ reservation.parking_timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                </tr>
+                <tr>
+                    <th>Release Time</th>
+                    {% if reservation.leaving_timestamp %}
+                    <td>{{ reservation.leaving_timestamp.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                    {% else %}
+                    <td>{{ now }}</td>
+                    {% endif %}
+                </tr>
+                    <th>Total Cost</th>
+                    {% if reservation.leaving_timestamp %}
+                    <td>₹{{ reservation.parking_cost }}</td>
+                    {% else %}
+                    <td>₹{{ cost }}</td>
+                    {% endif %}
+                </tr>
+            </table>
+
+            <div class="text-center mt-3">
+                <form method="POST">
+                    <button type="submit" class="btn btn-primary">Submit</button>
+                    <a href="{{ url_for('user_home') }}" class="btn btn-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div> 
+</body>
+{% endblock %}
+</html>

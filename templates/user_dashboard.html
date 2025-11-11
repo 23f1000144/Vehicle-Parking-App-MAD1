@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>User Dashboard</title>
+        <link href="https://fonts.googleapis.com/css2?family=Montserrat&display=swap" rel="stylesheet">
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+        <link href="https://unpkg.com/boxicons@2.1.2/css/boxicons.min.css" rel="stylesheet">
+        <link rel="stylesheet" href="{{ url_for('static',filename='css/user_style.css')}}"> 
+        <style>
+            @import url("https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap");
+  
+            * {
+              margin: 0;
+              padding: 0;
+              box-sizing: border-box;
+            }
+            body {
+              background-size:800px;
+              background-position: center; 
+              background-repeat: no-repeat;
+              margin-top: 900px;
+            }
+            
+            nav {
+              position: fixed;
+              top: 0;
+              left: 0;
+              height: 70px;
+              width: 100%;
+              display: flex;
+              align-items: center;
+              background: rgb(196, 234, 250);
+              box-shadow: 0 0 1px rgba(0, 0, 0, 0.1);
+              font-family: "Montserrat", sans-serif;
+            }
+            nav .logo {
+              display: flex;
+              align-items: center;
+              margin: 0 24px;
+            }
+            .logo .menu-icon {
+              color: rgb(226, 92, 92);
+              font-size: 24px;
+              margin-right: 14px;
+              cursor: pointer;
+            }
+            .logo .logo-name {
+              color:black;
+              font-size: 22px;
+              font-weight: 500;
+            }
+            nav .sidebar {
+              position: fixed;
+              top: 0;
+              left: -100%;
+              height: 100%;
+              width: 260px;
+              padding: 20px 0;
+              background-color: rgb(196, 234, 250);
+              box-shadow: 0 5px 1px rgba(0, 0, 0, 0.1);
+              transition: all 0.4s ease;
+              font-family: "Montserrat", sans-serif;
+            }
+            nav.open .sidebar {
+              left: 0;
+            }
+            .sidebar .sidebar-content {
+              display: flex;
+              height: 100%;
+              flex-direction: column;
+              justify-content: space-between;
+              padding: 30px 16px;
+            }
+            .sidebar-content .list {
+              list-style: none;
+            }
+            .list .nav-link {
+              display: flex;
+              align-items: center;
+              margin: 8px 0;
+              padding: 14px 12px;
+              border-radius: 8px;
+              text-decoration: none;
+            }
+            .lists .nav-link:hover {
+              background-color: rgb(226, 92, 92);
+            }
+            .nav-link .icon {
+              margin-right: 14px;
+              font-size: 20px;
+              color: rgb(226, 92, 92);
+            }
+            .nav-link .link {
+              font-size: 16px;
+              color: black;
+              font-weight: 400;
+            }
+            .lists .nav-link:hover .icon,
+            .lists .nav-link:hover .link {
+              color: #fff;
+            }
+            .overlay {
+              position: fixed;
+              top: 0;
+              left: -100%;
+              height: 1000vh;
+              width: 200%;
+              opacity: 0;
+              pointer-events: none;
+              transition: all 0.4s ease;
+              background: rgba(0, 0, 0, 0.3);
+            }
+            nav.open ~ .overlay {
+              opacity: 1;
+              left: 260px;
+              pointer-events: auto;
+            }
+            img {
+              width: 200px;  
+              height: 200px;  
+            }
+            .container{
+              color:rgb(226, 92, 92);
+              padding: 20px;
+              margin-left :150px;
+            }
+            .search-form {
+                  max-width: 1000px;  
+                  margin: auto;  
+                  background: #f8f9fa;  
+            }
+            .card{
+              margin-left: 150px;
+              padding: 20px;
+            }
+            h5{
+                margin-left: 400px;
+            }
+        </style>
+    </head>
+    <body>
+        <nav>
+            <div class="logo">
+                <i class="bx bx-menu menu-icon"></i>
+                <span class="logo-name">4W Parking App</span>
+            </div>
+
+            <div class="sidebar">
+                <div class="logo">
+                    <i class="bx bx-menu menu-icon"></i>
+                    <span class="logo-name">4W Parking App</span>
+                </div>
+
+            <div class="sidebar-content">
+                <ul class="lists">
+                    <li class="list">
+                      <a href="{{ url_for('user_home') }}" class="nav-link">
+                          <i class="bx bx-home icon"></i>
+                          <span class="link">Home</span>
+                      </a>
+                    </li>
+                    <li class="list">
+                        <a href="{{ url_for('search_parking') }}" class="nav-link">
+                            <i class="bx bx-car icon"></i>
+                            <span class="link">Booking</span>
+                        </a>
+                      <li class="list">
+                          <a href="{{ url_for('recent_history') }}" class="nav-link">
+                              <i class="bx bx-book-alt icon"></i>
+                              <span class="link">History</span>
+                          </a>
+              
+                      <li class="list">
+                          <a href="{{ url_for('user_summary') }}" class="nav-link">
+                              <i class="bx bx-pie-chart-alt-2 icon"></i>
+                              <span class="link">Summary</span>
+                          </a>
+                      </li>
+                      <li class="list">
+                          <a href="{{ url_for('user_profile') }}" class="nav-link">
+                              <i class="bx bx-user icon"></i>
+                              <span class="link">Profile</span>
+                          </a>
+                      </li>
+                    </ul>
+              <div class="bottom-cotent">
+                  <li class="list">
+                      <a href="{{ url_for('user_login') }}" class="nav-link">
+                          <i class="bx bx-log-out icon"></i>
+                          <span class="link">Logout</span>
+                      </a>
+                  </li><br>
+              </div>
+            </div>
+          </div>
+        </nav>
+        <script>
+            const navBar = document.querySelector("nav"),
+              menuBtns = document.querySelectorAll(".menu-icon"),
+              overlay = document.querySelector(".overlay");
+
+            menuBtns.forEach((menuBtn) => {
+              menuBtn.addEventListener("click", () => {
+                navBar.classList.toggle("open");
+              });
+            });
+
+            overlay.addEventListener("click", () => {
+              navBar.classList.remove("open");
+            });
+          </script>
+          {% block base %}
+          {% endblock %}
+      </body>
+</html>

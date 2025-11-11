@@ -1,0 +1,511 @@
+openapi: 3.0.0
+info:
+  title: 4W Parking Management API
+  version: 1.0.0
+  description: API for managing parking lots, users, reservations in a 4-wheeler parking web application.
+
+servers:
+  - url: http://localhost:5000
+
+paths:
+
+  /:
+    post:
+      summary: User login
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '200':
+          description: Successful login or error message
+
+    get:
+      summary: Login page
+      responses:
+        '200':
+          description: Returns login page HTML
+
+  /user_signup:
+    get:
+      summary: Show user signup form
+      responses:
+        '200':
+          description: Returns signup page HTML
+
+  /new_registration:
+    post:
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+                fullname:
+                  type: string
+                address:
+                  type: string
+                pincode:
+                  type: string
+      responses:
+        '302':
+          description: Redirect to login on success
+
+  /admin_login:
+    get:
+      summary: Show admin login form
+      responses:
+        '200':
+          description: Returns admin login page HTML
+
+    post:
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                password:
+                  type: string
+      responses:
+        '302':
+          description: Redirect on success or return login form with error
+
+  /admin_home:
+    get:
+      summary: View all parking lots (admin)
+      responses:
+        '200':
+          description: Returns admin dashboard with parking lots
+
+  /user_list:
+    get:
+      summary: List all registered users (admin)
+      responses:
+        '200':
+          description: Returns user list
+
+  /admin_search:
+    get:
+      summary: Show search form for users or lots
+      responses:
+        '200':
+          description: HTML form for searching
+
+    post:
+      summary: Search users or parking lots
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                user_query:
+                  type: string
+                lot_query:
+                  type: string
+                search_type:
+                  type: string
+                  enum: [location, pincode, all]
+      responses:
+        '200':
+          description: Search results in HTML
+
+  /admin_search_users:
+    post:
+      summary: Search users
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                user_query:
+                  type: string
+      responses:
+        '200':
+          description: User search results
+
+  /admin_search_lots:
+    post:
+      summary: Search parking lots
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                lot_query:
+                  type: string
+                search_type:
+                  type: string
+                  enum: [location, pincode, all]
+      responses:
+        '200':
+          description: Lot search results
+
+  /user_home:
+    get:
+      summary: Show user dashboard with reservations
+      responses:
+        '200':
+          description: User dashboard HTML
+
+  /recent_history:
+    get:
+      summary: Show all reservation history for logged-in user
+      responses:
+        '200':
+          description: Full reservation history HTML
+
+  /add_parking_lot:
+    get:
+      summary: Show add parking lot form
+      responses:
+        '200':
+          description: Form to add a parking lot
+
+    post:
+      summary: Add a new parking lot
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                prime_location_name:
+                  type: string
+                price:
+                  type: number
+                address:
+                  type: string
+                pincode:
+                  type: string
+                number_of_spots:
+                  type: integer
+      responses:
+        '302':
+          description: Redirect to admin home on success
+
+  /edit_parking_lot/{lot_id}:
+    get:
+      summary: Show edit form for a parking lot
+      parameters:
+        - in: path
+          name: lot_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Edit form for parking lot
+
+    post:
+      summary: Update a parking lot
+      parameters:
+        - in: path
+          name: lot_id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                prime_location_name:
+                  type: string
+                price:
+                  type: number
+                address:
+                  type: string
+                pincode:
+                  type: string
+                number_of_spots:
+                  type: integer
+      responses:
+        '302':
+          description: Redirect to admin home on success
+
+  /delete_parking_lot/{lot_id}:
+    post:
+      summary: Delete a parking lot
+      parameters:
+        - in: path
+          name: lot_id
+          required: true
+          schema:
+            type: integer
+      responses:
+        '302':
+          description: Redirect after deletion
+
+components:
+  schemas:
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        password:
+          type: string
+        fullname:
+          type: string
+        address:
+          type: string
+        pincode:
+          type: string
+
+    ParkingLot:
+      type: object
+      properties:
+        id:
+          type: integer
+        prime_location_name:
+          type: string
+        address:
+          type: string
+        pin_code:
+          type: string
+        number_of_spots:
+          type: integer
+        price_per_hour:
+          type: number
+
+    ParkingSpot:
+      type: object
+      properties:
+        id:
+          type: integer
+        lot_id:
+          type: integer
+        spot_number:
+          type: integer
+        status:
+          type: string
+
+    Reservation:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        spot_id:
+          type: integer
+        parking_timestamp:
+          type: string
+          format: date-time
+        leaving_timestamp:
+
+paths:
+  /delete_user/{user_id}:
+    post:
+      summary: Delete a user if no active reservations
+      parameters:
+        - in: path
+          name: user_id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: Redirect after deletion or failure
+
+  /parking_lot/{lot_id}/spot/{spot_id}:
+    get:
+      summary: View parking spot details
+      parameters:
+        - in: path
+          name: lot_id
+          schema:
+            type: integer
+          required: true
+        - in: path
+          name: spot_id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: Spot detail page
+
+  /search_parking:
+    get:
+      summary: Render the search page
+      responses:
+        '200':
+          description: Search page
+    post:
+      summary: Search parking lots by location or pincode
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                search_query:
+                  type: string
+                search_type:
+                  type: string
+                  enum: [location, pincode, all]
+      responses:
+        '200':
+          description: List of filtered parking lots
+
+  /confirm_booking/{lot_id}:
+    get:
+      summary: Show confirm booking form
+      parameters:
+        - in: path
+          name: lot_id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: Booking form
+    post:
+      summary: Confirm a parking spot booking
+      parameters:
+        - in: path
+          name: lot_id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                vehicle_number:
+                  type: string
+      responses:
+        '302':
+          description: Redirect after booking
+
+  /edit_vehicle/{spot_id}:
+    post:
+      summary: Edit vehicle number of a spot
+      parameters:
+        - in: path
+          name: spot_id
+          schema:
+            type: integer
+          required: true
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                vehicle_number:
+                  type: string
+      responses:
+        '302':
+          description: Redirect after update
+
+  /release_page/{reservation_id}:
+    get:
+      summary: Show release confirmation page
+      parameters:
+        - in: path
+          name: reservation_id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: Page with cost and confirmation
+    post:
+      summary: Confirm release of spot
+      parameters:
+        - in: path
+          name: reservation_id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '302':
+          description: Redirect after release
+
+  /user_summary:
+    get:
+      summary: Get user reservation summary
+      responses:
+        '200':
+          description: Usage summary chart
+
+  /user_profile:
+    get:
+      summary: View user profile
+      responses:
+        '200':
+          description: Profile page
+
+  /edit_profile:
+    get:
+      summary: Render edit profile form
+      responses:
+        '200':
+          description: Edit profile form
+    post:
+      summary: Submit changes to user profile
+      requestBody:
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                fullname:
+                  type: string
+                email:
+                  type: string
+                address:
+                  type: string
+                pincode:
+                  type: string
+      responses:
+        '302':
+          description: Redirect to profile
+
+  /occupied_slot_details/{spot_id}:
+    get:
+      summary: View occupied slot details
+      parameters:
+        - in: path
+          name: spot_id
+          schema:
+            type: integer
+          required: true
+      responses:
+        '200':
+          description: Slot detail page with estimated cost
+
+  /admin_summary:
+    get:
+      summary: Admin dashboard summary of slots and revenue
+      responses:
+        '200':
+          description: Summary data for admin dashboard
